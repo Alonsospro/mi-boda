@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Boda Andrea & Alonso - 03.10.2026</title>
+    
+    <!-- Fuentes de Alta Gama -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Montserrat:wght@300;400;600&family=Playfair+Display:italic,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sage-green: #B2AC88;
+            --sage-light: #D1CDA7;
+            --sage-dark: #8C8661;
+            --ivory: #FFFFF0;
+            --ivory-dark: #F5F5E6;
+            --text: #4A4A4A;
+            --gold: #C5A059;
+            --soft-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        html { scroll-behavior: smooth; }
+        body { 
+            margin: 0; padding: 0;
+            background-color: var(--ivory); 
+            font-family: 'Montserrat', sans-serif; 
+            color: var(--text); 
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* TEXTURA DE PAPEL */
+        .paper-texture {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.04;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* SOBRE DINÁMICO */
+        #envelope-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--sage-light);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 3000; 
+            transition: transform 1.5s cubic-bezier(1, 0, 0, 1), visibility 1.5s;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 90%;
+            max-width: 420px;
+            aspect-ratio: 3/2;
+            background: #fff;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.2);
+            cursor: pointer;
+            border-radius: 4px;
+            transform: scale(0.9);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.95); }
+            50% { transform: scale(0.97); }
+        }
+
+        .envelope-flap {
+            position: absolute; top: 0; left: 0; width: 0; height: 0;
+            border-left: 45vw solid transparent;
+            border-right: 45vw solid transparent;
+            border-top: 30vw solid var(--sage-green);
+            z-index: 3; transform-origin: top; transition: transform 0.8s ease;
+        }
+        
+        @media (min-width: 768px) {
+            .envelope-flap {
+                border-left: 210px solid transparent;
+                border-right: 210px solid transparent;
+                border-top: 140px solid var(--sage-green);
+            }
+        }
+
+        .envelope-wrapper.open .envelope-flap { transform: rotateX(180deg); z-index: 1; }
+
+        .dry-seal {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85px; height: 85px;
+            background: #fff; border-radius: 50%; z-index: 4;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: inset 2px 2px 10px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.1);
+            transition: 0.5s;
+        }
+
+        .envelope-wrapper:hover .dry-seal { transform: translate(-50%, -50%) scale(1.1); }
+
+        .envelope-front {
+            position: absolute; width: 100%; height: 100%;
+            background: #fff; z-index: 2;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            align-items: center; padding-bottom: 35px;
+            border-radius: 4px;
+        }
+
+        .envelope-front h3 { font-family: 'Dancing Script', cursive; color: var(--sage-dark); margin: 0; font-size: 1.8rem; }
+
+        /* EFECTOS DE REVELACIÓN */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* CONTENIDO PRINCIPAL */
+        #main-content { 
+            display: none;
+            width: 100%; max-width: 650px; 
+            margin: 0 auto; background: white; position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.05);
+        }
+
+        .hero { 
+            padding: 100px 20px; text-align: center; position: relative; 
+            background: linear-gradient(rgba(255,255,255,0.8), rgba(255,255,255,0.8)), url('https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1000');
+            background-size: cover; background-attachment: fixed;
+        }
+
+        h1 { font-family: 'Playfair Display', serif; font-size: 3.5rem; color: var(--sage-dark); margin: 15px 0; line-height: 1.1; }
+        
+        .countdown { display: flex; justify-content: center; gap: 15px; margin: 40px 0; }
+        .time-box { 
+            background: white; color: var(--sage-dark); padding: 15px; 
+            border-radius: 12px; min-width: 80px; text-align: center;
+            box-shadow: var(--soft-shadow);
+            border-bottom: 3px solid var(--sage-green);
+        }
+        .time-box span { display: block; font-size: 1.8rem; font-weight: bold; font-family: 'Playfair Display', serif; }
+        .time-box small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* LOGÍSTICA */
+        .logistics { padding: 80px 20px; background: var(--ivory-dark); position: relative; }
+        .location-grid { display: flex; flex-wrap: wrap; gap: 25px; justify-content: center; }
+        
+        .venue-card {
+            background: white; padding: 40px 30px; border-radius: 20px;
+            flex: 1 1 280px; max-width: 320px; text-align: center;
+            box-shadow: var(--soft-shadow);
+            transition: transform 0.3s ease;
+        }
+        .venue-card:hover { transform: translateY(-10px); }
+        .venue-card h4 { letter-spacing: 3px; font-size: 0.7rem; color: var(--gold); margin-bottom: 20px; }
+        .venue-card h2 { font-family: 'Dancing Script', cursive; font-size: 2.2rem; color: var(--sage-dark); margin: 10px 0; }
+        
+        .btn-map {
+            display: inline-block; padding: 12px 30px; background: var(--sage-green);
+            color: white; text-decoration: none; font-size: 0.85rem; border-radius: 30px;
+            font-weight: 600; margin-top: 25px; transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(178, 172, 136, 0.3);
+        }
+
+        /* CARRUSEL */
+        .carousel { width: 100%; height: 60vh; overflow: hidden; position: relative; }
+        .track { display: flex; width: 400%; height: 100%; transition: transform 1.2s cubic-bezier(0.45, 0, 0.55, 1); }
+        .track img { width: 25%; height: 100%; object-fit: cover; filter: brightness(0.9); }
+
+        /* RSVP */
+        .rsvp-section { text-align: center; padding: 100px 20px; background: white; }
+        .btn-rsvp {
+            background: var(--sage-dark); color: white; padding: 22px 50px;
+            border-radius: 60px; text-decoration: none; display: inline-block;
+            font-weight: 600; font-size: 1.2rem; margin: 30px 0;
+            box-shadow: 0 15px 35px rgba(140, 134, 97, 0.3);
+            transition: 0.4s;
+        }
+
+        /* MÚSICA Y CONTROLES */
+        #music-control {
+            position: fixed; top: 20px; right: 20px; z-index: 4000;
+            display: none; align-items: center; gap: 10px;
+            background: rgba(255,255,255,0.9); padding: 8px 15px;
+            border-radius: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .music-visualizer {
+            display: flex; align-items: flex-end; gap: 2px; height: 15px;
+        }
+        .bar { width: 3px; background: var(--sage-green); border-radius: 2px; transition: height 0.2s; }
+
+        /* PARTÍCULAS */
+        .particle {
+            position: fixed; top: -10%; pointer-events: none; z-index: 2500;
+            user-select: none; animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Capa del Sobre -->
+    <div id="envelope-container">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="paper-texture"></div>
+            <div class="envelope-flap"></div>
+            <div class="dry-seal">
+                <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#B2AC88" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.42 4.58a5.4 5.4 0 0 0-7.65 0l-.77.78-.77-.78a5.4 5.4 0 0 0-7.65 0C1.46 6.7 1.33 10.28 4 13l8 8 8-8c2.67-2.72 2.54-6.3.42-8.42z"/></svg>
+            </div>
+            <div class="envelope-front">
+                <h3>Andrea & Alonso</h3>
+                <p style="font-size: 0.65rem; letter-spacing: 4px; color: #999; margin-bottom: 5px; font-weight: 600;">ABRIR INVITACIÓN</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Música -->
+    <div id="music-control">
+        <div class="music-visualizer" id="visualizer">
+            <div class="bar" style="height: 5px"></div>
+            <div class="bar" style="height: 12px"></div>
+            <div class="bar" style="height: 8px"></div>
+            <div class="bar" style="height: 15px"></div>
+        </div>
+        <button onclick="toggleMusic()" id="m-btn" style="background:none; border:none; cursor:pointer; font-size:1.2rem;">🎵</button>
+    </div>
+
+    <!-- Reproductor de Audio Local -->
+    <!-- El archivo debe llamarse musica.mp3 y estar en la misma carpeta -->
+    <audio id="bg-music" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <!-- Invitación Real -->
+    <div id="main-content">
+        <section class="hero">
+            <div class="paper-texture"></div>
+            <div class="reveal">
+                <p style="letter-spacing: 7px; font-weight: 300; font-size: 0.8rem;">CON LA BENDICIÓN DE DIOS</p>
+                <h1>Andrea <br><span style="font-family:'Dancing Script'; color:var(--gold); font-size: 2.8rem; vertical-align: middle;">&</span><br> Alonso</h1>
+                <p style="font-style: italic; font-family: 'Playfair Display'; margin-top: 20px;">"Lo que Dios ha unido, que no lo separe el hombre"</p>
+            </div>
+            
+            <div class="countdown reveal">
+                <div class="time-box"><span id="d">00</span><small>Días</small></div>
+                <div class="time-box"><span id="h">00</span><small>Horas</small></div>
+                <div class="time-box"><span id="m">00</span><small>Min</small></div>
+            </div>
+            <p class="reveal" style="letter-spacing: 3px; font-weight: 600; color: var(--sage-dark);">SÁBADO 03 DE OCTUBRE, 2026</p>
+        </section>
+
+        <section class="carousel">
+            <div class="track" id="track">
+                <img src="https://i.ibb.co/201JCSFb/1.png">
+                <img src="https://i.ibb.co/1Gg3j36S/2.png">
+                <img src="https://i.ibb.co/ZzcPyF1p/3.jpg">
+                <img src="https://i.ibb.co/QjX0w8hC/4.jpg">
+            </div>
+        </section>
+
+        <section class="logistics">
+            <div class="location-grid">
+                <div class="venue-card reveal">
+                    <h4>LA CEREMONIA</h4>
+                    <h2>M. Auxiliadora</h2>
+                    <p style="font-size: 0.9rem; line-height: 1.6;">17:30 PM<br>Don Bosco, 1er Anillo<br>Santa Cruz de la Sierra</p>
+                    <a href="https://maps.app.goo.gl/vn1uq4p19TuDd6d39" class="btn-map">VER UBICACIÓN</a>
+                </div>
+                <div class="venue-card reveal">
+                    <h4>LA CELEBRACIÓN</h4>
+                    <h2>Salón Super Fiesta</h2>
+                    <p style="font-size: 0.9rem; line-height: 1.6;">19:30 PM<br>Av. Busch y 4to Anillo<br>Villa Fraterna</p>
+                    <a href="https://maps.app.goo.gl/koFMeWtJTtgNFNpR7"_blank" class="btn-map">VER UBICACIÓN</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="rsvp-section reveal">
+            <h2 style="font-family:'Dancing Script'; font-size: 3.5rem; color: var(--sage-dark); margin-bottom: 0;">Confirmación</h2>
+            <p style="margin-top: 10px; color: #888;">Tu presencia es nuestro mejor regalo.</p>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSfZYrHGGlC5Me-0Y_fCG8XjhZ5wLmSWpWqvKqy-MG2w9iYcXQ/viewform?usp=header" target="_blank" class="btn-rsvp">CONFIRMAR ASISTENCIA</a>
+            <p style="font-size: 0.7rem; color: #bbb; margin-top: 20px;">Código de Vestimenta: Formal - Color Sage & Blanco</p>
+        </section>
+
+        <footer style="padding: 60px 40px; text-align: center; background: var(--ivory-dark); font-size: 0.8rem; letter-spacing: 3px; color: var(--sage-dark);">
+            ANDREA & ALONSO <br> 03 • 10 • 2026
+        </footer>
+    </div>
+
+    <script>
+        const env = document.getElementById('envelope');
+        const cont = document.getElementById('envelope-container');
+        const main = document.getElementById('main-content');
+        const audio = document.getElementById('bg-music');
+        const musicCtrl = document.getElementById('music-control');
+        const mBtn = document.getElementById('m-btn');
+        let playing = false;
+
+        // Revelación de elementos al hacer Scroll
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+
+        // Sistema de Partículas (Pétalos)
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'particle';
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            petal.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            petal.style.opacity = Math.random();
+            petal.innerText = '🌸';
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 5000);
+        }
+
+        // Abrir el Sobre e iniciar Audio
+        env.onclick = () => {
+            env.classList.add('open');
+            setTimeout(() => {
+                cont.style.transform = 'translateY(-100%)';
+                main.style.display = 'block';
+                musicCtrl.style.display = 'flex';
+                
+                // Iniciar audio local
+                audio.play().then(() => {
+                    playing = true;
+                    mBtn.innerText = '🎵';
+                    startVisualizer();
+                }).catch(e => console.log("Autoplay bloqueado:", e));
+                
+                // Efectos iniciales
+                for(let i=0; i<30; i++) setTimeout(createPetal, i*100);
+                setInterval(createPetal, 600);
+                setTimeout(reveal, 500);
+            }, 800);
+        };
+
+        // Control de Música Local
+        function toggleMusic() {
+            if (playing) {
+                audio.pause();
+                mBtn.innerText = '🔇';
+            } else {
+                audio.play();
+                mBtn.innerText = '🎵';
+            }
+            playing = !playing;
+        }
+
+        function startVisualizer() {
+            const bars = document.querySelectorAll('.bar');
+            setInterval(() => {
+                if(playing) {
+                    bars.forEach(bar => {
+                        bar.style.height = Math.random() * 15 + 5 + 'px';
+                    });
+                } else {
+                    bars.forEach(bar => bar.style.height = '3px');
+                }
+            }, 150);
+        }
+
+        // Contador
+        const weddingDate = new Date("Oct 3, 2026 17:30:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const d = weddingDate - now;
+            if (d > 0) {
+                document.getElementById('d').innerText = Math.floor(d/(1000*60*60*24)).toString().padStart(2,'0');
+                document.getElementById('h').innerText = Math.floor((d%(1000*60*60*24))/(1000*60*60)).toString().padStart(2,'0');
+                document.getElementById('m').innerText = Math.floor((d%(1000*60*60))/(1000*60)).toString().padStart(2,'0');
+            }
+        }, 1000);
+
+        // Carrusel
+        let s = 0;
+        setInterval(() => { 
+            s = (s + 1) % 4; 
+            if(document.getElementById('track')) {
+                document.getElementById('track').style.transform = `translateX(-${s*25}%)`;
+            }
+        }, 5000);
+
+    </script>
+</body>
+</html>
